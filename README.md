@@ -35,7 +35,7 @@ Baixe o zip dos **artefatos** dos releases.
 
 `npm run build` -> `chrome://extensions` -> Developer mode -> **Load unpacked** -> `.output/chrome-mv3`.
 
-(Ou `npm run dev`, que abre o browser sozinho.)
+(Ou `npm run dev`: carregue `.output/chrome-mv3-dev` uma vez do mesmo jeito, e ele se recarrega a cada save. Não abre browser nenhum.)
 
 ### Firefox
 
