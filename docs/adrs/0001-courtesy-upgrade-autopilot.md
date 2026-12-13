@@ -36,14 +36,14 @@ whether any automated browser gets through at all.
 
 Pages: `/br/pt`, `/br/pt/minhas-viagens`, `/br/pt/check-in`.
 
-| Browser | Result |
-|---|---|
-| Playwright, bundled headless shell | 403 `Access Denied` on all three |
-| Playwright, `channel: 'chrome'` | 403 `Access Denied` on all three |
-| playwright-extra + stealth, headless shell or `channel: 'chrome'` | 200, login UI rendered, `/bff/*` JSON calls fire |
-| playwright-extra + stealth, `launchPersistentContext` | 403 `Access Denied` |
-| lightpanda | 200, page text rendered |
-| browser-use's own headless Chromium | no title, 0 interactive elements: treated as blocked |
+| Browser                                                           | Result                                               |
+| ----------------------------------------------------------------- | ---------------------------------------------------- |
+| Playwright, bundled headless shell                                | 403 `Access Denied` on all three                     |
+| Playwright, `channel: 'chrome'`                                   | 403 `Access Denied` on all three                     |
+| playwright-extra + stealth, headless shell or `channel: 'chrome'` | 200, login UI rendered, `/bff/*` JSON calls fire     |
+| playwright-extra + stealth, `launchPersistentContext`             | 403 `Access Denied`                                  |
+| lightpanda                                                        | 200, page text rendered                              |
+| browser-use's own headless Chromium                               | no title, 0 interactive elements: treated as blocked |
 
 ### Logged in (2026-10-12 headless, 2026-10-19 headed)
 
@@ -59,11 +59,11 @@ Login itself is fully automatable with stealth, headless or headed:
 Session is cookie-based (no `Authorization` header; the app sends
 `x-latam-*` headers). After login, the trips call is blocked at the edge:
 
-| Browser | `GET /bff/mytrips/v1/compound-search/user` |
-|---|---|
-| stealth, headless | 403, `server=AkamaiGHost`, empty HTML body |
-| stealth, headless + synthetic mouse/scroll/keys | 403 |
-| stealth, headed real Chrome | 403 |
+| Browser                                         | `GET /bff/mytrips/v1/compound-search/user` |
+| ----------------------------------------------- | ------------------------------------------ |
+| stealth, headless                               | 403, `server=AkamaiGHost`, empty HTML body |
+| stealth, headless + synthetic mouse/scroll/keys | 403                                        |
+| stealth, headed real Chrome                     | 403                                        |
 
 What this says:
 
@@ -122,13 +122,13 @@ on any unexpected screen
 
 ## Phases
 
-| Phase | What | Needs me |
-|---|---|---|
-| 0 | Anti-bot spike, logged out and logged in | done |
-| 1 | Map the check-in and upgrade screens: run them by hand with the extension in "record" mode (logs each step's URL, `data-testid`s, and `/bff/` calls) | next flight inside the 48h window |
-| 2 | `#milheiro-upgrade=<PNR>` flow in the content script, `--dry-run` style flag that stops before the final submit | first live run on a real leg |
-| 3 | `notes trips` side: window check, policy, `open -g`, ledger | none |
-| 4 | Offline repair loop | none |
+| Phase | What                                                                                                                                                 | Needs me                          |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| 0     | Anti-bot spike, logged out and logged in                                                                                                             | done                              |
+| 1     | Map the check-in and upgrade screens: run them by hand with the extension in "record" mode (logs each step's URL, `data-testid`s, and `/bff/` calls) | next flight inside the 48h window |
+| 2     | `#milheiro-upgrade=<PNR>` flow in the content script, `--dry-run` style flag that stops before the final submit                                      | first live run on a real leg      |
+| 3     | `notes trips` side: window check, policy, `open -g`, ledger                                                                                          | none                              |
+| 4     | Offline repair loop                                                                                                                                  | none                              |
 
 ## Consequences
 
