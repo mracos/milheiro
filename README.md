@@ -17,13 +17,12 @@ TypeScript + [WXT](https://wxt.dev).
 Baixe o `Milheiro.dmg` dos [releases](https://github.com/mracos/milheiro/releases/latest)
 e arraste pra `Applications` (ou `brew install --cask mracos/tap/milheiro`). Depois:
 
-1. Abra o Milheiro.app uma vez, é o que registra a extensão. O build é adhoc,
-   então o macOS barra a primeira abertura: libere em Ajustes do Sistema >
-   Privacidade e Segurança > "Abrir Mesmo Assim".
-2. Ligue **Safari > Ajustes > Desenvolvedor > Permitir extensões não assinadas**.
-   Sem isso o Safari esconde a extensão da lista, e o toggle desliga sozinho a
-   cada vez que o Safari reabre.
-3. Habilite em **Safari > Ajustes > Extensões**.
+1. Abra o Milheiro.app uma vez, é o que registra a extensão.
+2. Habilite em **Safari > Ajustes > Extensões**.
+
+O app é assinado com Developer ID e notarizado pela Apple, então abre sem aviso
+e o Safari 18.4 ou mais novo lista a extensão sem "Permitir extensões não
+assinadas". Em Safari mais antigo esse toggle ainda é necessário.
 
 ### Chrome / Edge / Brave / Firefox
 

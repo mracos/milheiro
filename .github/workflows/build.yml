@@ -2,7 +2,13 @@ name: build
 
 # Validates and builds installable artifacts on every push (and on demand). On
 # main, each build is published as a release: Chrome + Firefox zips (Linux) plus
-# the Safari .dmg (macOS runner, adhoc/unsigned — no secrets needed).
+# the Safari .dmg (macOS runner), signed with a Developer ID and notarized, so
+# it opens without Gatekeeper's warning and Safari lists it without "Allow
+# Unsigned Extensions".
+#
+# The .dmg job needs secrets: MACOS_DEVELOPER_ID_P12 (the Developer ID
+# Application certificate and key, base64), MACOS_DEVELOPER_ID_P12_PASSWORD,
+# APPLE_TEAM_ID, NOTARY_APPLE_ID and NOTARY_PASSWORD (an app-specific password).
 on:
   push: {}
   workflow_dispatch: {}
@@ -47,7 +53,31 @@ jobs:
           node-version-file: .tool-versions
           cache: npm
       - run: npm ci
-      - run: WXT_SAFARI_DMG=1 WXT_SAFARI_SIGN=adhoc npm run build:safari
+      # A keychain of its own for the run, holding only the Developer ID, and
+      # unlocked for codesign without a prompt.
+      - name: Import the Developer ID
+        env:
+          P12: ${{ secrets.MACOS_DEVELOPER_ID_P12 }}
+          P12_PASSWORD: ${{ secrets.MACOS_DEVELOPER_ID_P12_PASSWORD }}
+        run: |
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          keychain_password="$(openssl rand -base64 24)"
+          echo "$P12" | base64 --decode > "$RUNNER_TEMP/developer-id.p12"
+          security create-keychain -p "$keychain_password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$keychain_password" "$keychain"
+          security import "$RUNNER_TEMP/developer-id.p12" -P "$P12_PASSWORD" -f pkcs12 -k "$keychain" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$keychain_password" "$keychain"
+          security list-keychains -d user -s "$keychain" "$HOME/Library/Keychains/login.keychain-db"
+          rm "$RUNNER_TEMP/developer-id.p12"
+      - run: npm run build:safari
+        env:
+          WXT_SAFARI_SIGN: developer-id
+          WXT_SAFARI_DMG: '1'
+          WXT_SAFARI_NOTARIZE: '1'
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          WXT_SAFARI_NOTARY_APPLE_ID: ${{ secrets.NOTARY_APPLE_ID }}
+          WXT_SAFARI_NOTARY_PASSWORD: ${{ secrets.NOTARY_PASSWORD }}
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
